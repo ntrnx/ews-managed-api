@@ -140,6 +140,14 @@ namespace Microsoft.Exchange.WebServices.Autodiscover
                     string.Format("DnsQuery cannot be called. Security error: {0}.", ex.Message));
                 return null;
             }
+            catch (Exception ex) when (ex is DllNotFoundException || ex is EntryPointNotFoundException || ex is PlatformNotSupportedException)
+            {
+                // The native DNS API (dnsapi.dll) is missing, e.g. on Linux: skip the SRV step.
+                this.service.TraceMessage(
+                    TraceFlags.AutodiscoverConfiguration,
+                    string.Format("DnsQuery is not available on this platform: {0}.", ex.GetType().Name));
+                return null;
+            }
 
             this.service.TraceMessage(
                 TraceFlags.AutodiscoverConfiguration,
